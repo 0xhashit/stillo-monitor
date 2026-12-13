@@ -1,0 +1,21 @@
+Stillo
+Copyright 2025-2026 The Stillo authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It includes the following material under other licenses, whose notices are kept in the files themselves:
+
+- Wayland protocol descriptions from wlr-protocols (MIT / HPND-style licenses):
+  wlr-layer-shell-unstable-v1.xml (Copyright 2017 Drew DeVault),
+  wlr-foreign-toplevel-management-unstable-v1.xml (Copyright 2018 Ilia Bozhinov),
+  wlr-gamma-control-unstable-v1.xml (Copyright 2015 Giulio Camuffo, 2018 Simon Ser),
+  wlr-screencopy-unstable-v1.xml (Copyright 2018 Simon Ser, 2019 Andri Yngvason).
+- Icons of the GitHub Accounts plugin (src/plugins/github-accounts/icons) are based on GitHub's Octicons,
+  Copyright (c) GitHub Inc., MIT License. "GitHub" and the GitHub mark are trademarks of GitHub, Inc.
+- Stillo Terminal's colour themes reproduce these MIT-licensed colour schemes: Catppuccin (Catppuccin
+  contributors), Dracula (Dracula Theme), GitHub Dark (GitHub Inc., Primer), Gruvbox (Pavel Pertsev),
+  Nord (Arctic Ice Studio), One Dark (GitHub Inc., Atom), Rose Pine (Rose Pine contributors),
+  Solarized (Ethan Schoonover) and Tokyo Night (enkia).
+- The installed Stillo-light-adwaita.css and Stillo-dark-adwaita.css are generated at build time from GTK's
+  Adwaita stylesheet and remain under GTK's license, LGPL-2.1-or-later.
+- The Stillo Linux image profile (iso/profiledef.sh, iso/airootfs/etc/mkinitcpio.conf.d/archiso.conf) is
+  adapted from archiso's releng profile, GPL-3.0-or-later; those two files stay under that license.

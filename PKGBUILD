@@ -6,7 +6,7 @@ pkgrel=1
 pkgdesc='Stillo System Monitor: processes with search and end task, and live graphs of the processor, memory, graphics card, disks and network'
 arch=('x86_64')
 url='https://stillo.org'
-license=('custom:unknown')
+license=('Apache-2.0')
 depends=(gtk3 glib2 cairo pango)
 makedepends=(meson ninja pkgconf gtk3)
 optdepends=(
@@ -35,4 +35,5 @@ build() {
 
 package() {
   meson install -C "$srcdir/build" --destdir "$pkgdir" --no-rebuild
+  install -Dm644 "$_tree/NOTICE" "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
 }
