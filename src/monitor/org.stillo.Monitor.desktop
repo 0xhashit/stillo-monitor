@@ -1,0 +1,29 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+GenericName=Activity Monitor
+Comment=See what your processes, processor, memory, graphics card, disks and network are doing
+Icon=utilities-system-monitor
+Exec=stillo-monitor
+Terminal=false
+Categories=System;Monitor;GTK;
+Keywords=process;task;manager;activity;cpu;memory;gpu;ram;kill;end;quit;usage;performance;
+StartupNotify=true
+StartupWMClass=Stillo-monitor
+Actions=cpu;memory;gpu;network;
+
+[Desktop Action cpu]
+Name=CPU
+Exec=stillo-monitor --tab cpu
+
+[Desktop Action memory]
+Name=Memory
+Exec=stillo-monitor --tab memory
+
+[Desktop Action gpu]
+Name=GPU
+Exec=stillo-monitor --tab gpu
+
+[Desktop Action network]
+Name=Network
+Exec=stillo-monitor --tab network

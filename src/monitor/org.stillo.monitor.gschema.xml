@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.stillo.monitor" path="/org/stillo/monitor/">
+    <key name="tab" type="s"><default>'cpu'</default>
+      <summary>Tab shown when the monitor opens</summary><description>cpu, memory, gpu, disk or network.</description></key>
+    <key name="view" type="s"><default>'all'</default>
+      <summary>Which processes the table lists</summary><description>all, mine, apps, system or others.</description></key>
+    <key name="interval" type="i"><range min="1" max="10"/><default>2</default>
+      <summary>Seconds between updates</summary></key>
+    <key name="window-width" type="i"><default>1080</default><summary>Window width</summary></key>
+    <key name="window-height" type="i"><default>720</default><summary>Window height</summary></key>
+    <key name="window-maximized" type="b"><default>false</default><summary>Whether the window is maximized</summary></key>
+  </schema>
+</schemalist>
