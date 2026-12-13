@@ -8,11 +8,23 @@ Processes with search and End Task, and live graphs of the processor, memory, gr
 
 ![Processor graphs](docs/readme/monitor-cpu.webp)
 
-## Build and install
+## Install
+
+On Arch Linux or Manjaro, add Stillo's signed pacman repository once ([four steps on stillo.org](https://stillo.org/packages.html)), then:
+
+    sudo pacman -S stillo-monitor
+
+[Stillo Linux](https://github.com/0xhashit/stillo-linux) comes with it.
+
+## Build from source
 
     meson setup build && meson compile -C build && meson test -C build
-    makepkg -fi        # Arch and Manjaro: the stillo-monitor package
+    makepkg -fi
 
 Needs GTK 3. `nvidia-utils` adds GPU load, video memory and temperatures.
 
-Part of [Stillo](https://github.com/0xhashit/stillo-desktop). The sources sit at `src/monitor`, the same path as in the desktop tree.
+## License
+
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Part of [Stillo](https://github.com/0xhashit/stillo-desktop). The sources sit at `src/monitor`, the same path as in the full Stillo tree, so `stillo-linux/tools/assemble-tree` can lay every repository back into one tree.
