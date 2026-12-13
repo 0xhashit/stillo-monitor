@@ -6,6 +6,7 @@ executable('stillo-monitor',
                  meson.get_compiler('c').find_library('dl', required: false)],
   install: true)
 install_data('org.stillo.Monitor.desktop', install_dir: get_option('datadir') / 'applications')
+install_data('org.stillo.Monitor.svg', install_dir: get_option('datadir') / 'icons/hicolor/scalable/apps')
 install_data('org.stillo.monitor.gschema.xml', install_dir: get_option('datadir') / 'glib-2.0' / 'schemas')
 sample_test = executable('test-monitor-sample', ['sample-test.c', 'sample.c', 'gpu.c', 'format.c'],
   dependencies: [dependency('gtk+-3.0'), meson.get_compiler('c').find_library('dl', required: false)],

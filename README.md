@@ -1,3 +1,5 @@
+<img src="docs/readme/icon.svg" width="96" height="96" alt="">
+
 # Stillo System Monitor
 
 Processes with search and End Task, and live graphs of the processor, memory, graphics card (NVIDIA through NVML), disks and network. It opens from the Resource Monitor in Stillo's top bar and also runs on its own.

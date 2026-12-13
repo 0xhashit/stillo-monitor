@@ -1360,7 +1360,7 @@ GtkWidget *monitor_window_new(GtkApplication *app) {
     w->window = gtk_application_window_new(app);
     g_object_set_data(G_OBJECT(w->window), "win", w);
     gtk_window_set_title(GTK_WINDOW(w->window), "System Monitor");
-    gtk_window_set_icon_name(GTK_WINDOW(w->window), "utilities-system-monitor");
+    gtk_window_set_icon_name(GTK_WINDOW(w->window), "org.stillo.Monitor");
     gtk_style_context_add_class(gtk_widget_get_style_context(w->window), "stillo-monitor");
     int width = monitor_prefs ? g_settings_get_int(monitor_prefs, "window-width") : 1080;
     int height = monitor_prefs ? g_settings_get_int(monitor_prefs, "window-height") : 720;
