@@ -1,7 +1,8 @@
 # Stillo System Monitor ships as its own package (stillo-monitor); see packaging/arch/PKGBUILD.
 executable('stillo-monitor',
   ['main.c', 'window.c', 'sample.c', 'gpu.c', 'graph.c', 'format.c'],
-  dependencies: [dependency('gtk+-3.0'), dependency('gio-unix-2.0'),
+  c_args: ['-DFG_ANIMATE_DYNAMIC'],
+  dependencies: [motion_dep, dependency('gio-unix-2.0'),
                  meson.get_compiler('c').find_library('m', required: false),
                  meson.get_compiler('c').find_library('dl', required: false)],
   install: true)

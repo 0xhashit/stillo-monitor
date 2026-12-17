@@ -3,19 +3,15 @@
  * New samples slide in instead of jumping, and rings and bars ease to their new value; with animations off
  * (org.gnome.desktop.interface enable-animations) they change at once. Hovering a graph shows the values at
  * that moment. */
+#include "../motion/animation.h"
 #include "monitor.h"
 #include <math.h>
 #include <string.h>
 
-#define SLIDE_US 420000
+#define SLIDE_MS 420
 
 static gboolean animate = TRUE;
 void graphics_set_animate(gboolean on) { animate = on; }
-
-static double ease_out(double t) {
-    t = CLAMP(t, 0, 1);
-    return 1 - pow(1 - t, 3);
-}
 
 static void rounded(cairo_t *cr, double x, double y, double w, double h, double r) {
     r = MIN(r, MIN(w, h) / 2);
@@ -65,7 +61,7 @@ typedef struct {
     int len;
     double max, scale; /* fixed maximum (0: automatic), and the scale shown now (eased) */
     GdkRGBA color[2];
-    gint64 slide_start;
+    double scale_from, scale_target;
     double progress;
     guint tick;
     double hover_x;
@@ -233,19 +229,12 @@ static gboolean graph_draw(GtkWidget *w, cairo_t *cr, gpointer unused) {
     return FALSE;
 }
 
-static gboolean graph_tick(GtkWidget *w, GdkFrameClock *clock, gpointer unused) {
-    (void)unused;
-    Graph *g = graph_of(w);
-    gint64 now = gdk_frame_clock_get_frame_time(clock);
-    g->progress = ease_out((double)(now - g->slide_start) / SLIDE_US);
-    double target = target_scale(g);
-    g->scale += (target - g->scale) * 0.18;
-    if (fabs(target - g->scale) < target * 0.002) g->scale = target;
+static gboolean graph_tick(GtkWidget *w, double progress, gpointer data) {
+    Graph *g = data;
+    g->progress = progress;
+    g->scale = g->scale_from + (g->scale_target - g->scale_from) * progress;
     gtk_widget_queue_draw(w);
-    if (g->progress >= 1 && g->scale == target) {
-        g->tick = 0;
-        return G_SOURCE_REMOVE;
-    }
+    if (progress >= 1) g->tick = 0;
     return G_SOURCE_CONTINUE;
 }
 
@@ -303,23 +292,17 @@ void graph_push(GtkWidget *w, double first, double second) {
     g->values[0][g->len] = first;
     g->values[1][g->len] = second;
     g->len++;
-    GdkFrameClock *clock = gtk_widget_get_frame_clock(w);
-    if (animate && clock && gtk_widget_get_mapped(w)) {
-        g->slide_start = gdk_frame_clock_get_frame_time(clock);
-        g->progress = 0;
-        if (!g->tick) g->tick = gtk_widget_add_tick_callback(w, graph_tick, NULL, NULL);
-    } else {
-        g->progress = 1;
-        g->scale = target_scale(g);
-        gtk_widget_queue_draw(w);
-    }
+    g->scale_from = g->scale;
+    g->scale_target = target_scale(g);
+    g->progress = 0;
+    guint ms = animate && gtk_widget_get_mapped(w) ? SLIDE_MS : 0;
+    fg_animate(w, &g->tick, ms, FG_OUT_CUBIC, FALSE, graph_tick, g);
 }
 
 /* ---- Ring ---- */
 
 typedef struct {
     double value, target, from;
-    gint64 start;
     char *text;
     GdkRGBA color;
     guint tick;
@@ -362,10 +345,8 @@ static gboolean ring_draw(GtkWidget *w, cairo_t *cr, gpointer unused) {
     return FALSE;
 }
 
-static gboolean ring_tick(GtkWidget *w, GdkFrameClock *clock, gpointer unused) {
-    (void)unused;
-    Ring *r = ring_of(w);
-    double t = ease_out((double)(gdk_frame_clock_get_frame_time(clock) - r->start) / SLIDE_US);
+static gboolean ring_tick(GtkWidget *w, double t, gpointer data) {
+    Ring *r = data;
     r->value = r->from + (r->target - r->from) * t;
     gtk_widget_queue_draw(w);
     if (t >= 1) { r->tick = 0; return G_SOURCE_REMOVE; }
@@ -387,13 +368,8 @@ void ring_set(GtkWidget *w, double fraction, const char *text, const GdkRGBA *co
     if (color) r->color = *color;
     r->from = r->value;
     r->target = fraction;
-    GdkFrameClock *clock = gtk_widget_get_frame_clock(w);
-    if (animate && clock && gtk_widget_get_mapped(w)) {
-        r->start = gdk_frame_clock_get_frame_time(clock);
-        if (!r->tick) r->tick = gtk_widget_add_tick_callback(w, ring_tick, NULL, NULL);
-    } else {
-        r->value = fraction;
-    }
+    guint ms = animate && gtk_widget_get_mapped(w) ? SLIDE_MS : 0;
+    fg_animate(w, &r->tick, ms, FG_OUT_CUBIC, FALSE, ring_tick, r);
     gtk_widget_queue_draw(w);
 }
 
@@ -402,7 +378,6 @@ void ring_set(GtkWidget *w, double fraction, const char *text, const GdkRGBA *co
 typedef struct {
     double *value, *target, *from;
     int count;
-    gint64 start;
     GdkRGBA color;
     guint tick;
 } Bars;
@@ -445,10 +420,8 @@ static gboolean bars_draw(GtkWidget *w, cairo_t *cr, gpointer unused) {
     return FALSE;
 }
 
-static gboolean bars_tick(GtkWidget *w, GdkFrameClock *clock, gpointer unused) {
-    (void)unused;
-    Bars *b = bars_of(w);
-    double t = ease_out((double)(gdk_frame_clock_get_frame_time(clock) - b->start) / SLIDE_US);
+static gboolean bars_tick(GtkWidget *w, double t, gpointer data) {
+    Bars *b = data;
     for (int i = 0; i < b->count; i++) b->value[i] = b->from[i] + (b->target[i] - b->from[i]) * t;
     gtk_widget_queue_draw(w);
     if (t >= 1) { b->tick = 0; return G_SOURCE_REMOVE; }
@@ -473,12 +446,7 @@ void bars_set(GtkWidget *w, const double *values, int count, const GdkRGBA *colo
     if (color) b->color = *color;
     memcpy(b->from, b->value, count * sizeof(double));
     memcpy(b->target, values, count * sizeof(double));
-    GdkFrameClock *clock = gtk_widget_get_frame_clock(w);
-    if (animate && clock && gtk_widget_get_mapped(w)) {
-        b->start = gdk_frame_clock_get_frame_time(clock);
-        if (!b->tick) b->tick = gtk_widget_add_tick_callback(w, bars_tick, NULL, NULL);
-    } else {
-        memcpy(b->value, values, count * sizeof(double));
-    }
+    guint ms = animate && gtk_widget_get_mapped(w) ? SLIDE_MS : 0;
+    fg_animate(w, &b->tick, ms, FG_OUT_CUBIC, FALSE, bars_tick, b);
     gtk_widget_queue_draw(w);
 }
