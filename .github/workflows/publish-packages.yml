@@ -1,0 +1,29 @@
+# Publishes the newest Stillo packages to the Arch, Ubuntu and Debian repositories on stillo.org after every push
+# to main. All packages are built together from every Stillo repository, so this only starts that build:
+# https://github.com/0xhashit/stillo-linux/actions/workflows/publish-packages.yml
+#
+# STILLO_PUBLISH_TOKEN is a fine-grained token that can only start workflows in stillo-linux.
+name: Publish packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the package build in stillo-linux
+        env:
+          GH_TOKEN: ${{ secrets.STILLO_PUBLISH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::STILLO_PUBLISH_TOKEN is not set, so no packages were built. See packaging/repo/setup-github in stillo-repo-tools."
+            exit 0
+          fi
+          gh workflow run publish-packages.yml --repo "$GITHUB_REPOSITORY_OWNER/stillo-linux" --ref main \
+            -f source="${GITHUB_REPOSITORY#*/} ${GITHUB_SHA::7}"
