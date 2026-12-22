@@ -10,9 +10,13 @@ Processes with search and End Task, and live graphs of the processor, memory, gr
 
 ## Install
 
-On Arch Linux or Manjaro, add Stillo's signed pacman repository once ([four steps on stillo.org](https://stillo.org/packages.html)), then:
+Add Stillo's signed package repository once ([steps on stillo.org](https://stillo.org/packages.html)), then install the package. On Arch Linux or Manjaro:
 
     sudo pacman -S stillo-monitor
+
+On Ubuntu 24.04, Ubuntu 26.04 or Debian 13 (64-bit PCs):
+
+    sudo apt install stillo-monitor
 
 [Stillo Linux](https://github.com/0xhashit/stillo-linux) comes with it.
 
