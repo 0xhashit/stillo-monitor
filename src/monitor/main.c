@@ -4,6 +4,7 @@
  *
  * One window per session; starting it again brings that window forward (on the asked tab). */
 #include "monitor.h"
+#include "../core/palette.h"
 #include <locale.h>
 
 GSettings *monitor_prefs, *interface_prefs;
@@ -23,7 +24,7 @@ gboolean desktop_is_dark(void) {
 
 void style_colors(GdkRGBA *accent, GdkRGBA *second, GdkRGBA *warn, GdkRGBA *danger) {
     gboolean dark = desktop_is_dark();
-    if (accent) gdk_rgba_parse(accent, dark ? "#0a84ff" : "#007aff");
+    if (accent) gdk_rgba_parse(accent, fg_palette_color(fg_palette_current(interface_prefs), dark, FG_TONE_ACCENT));
     if (second) gdk_rgba_parse(second, dark ? "#bf5af2" : "#8944ab");
     if (warn) gdk_rgba_parse(warn, dark ? "#ff9f0a" : "#c96a00");
     if (danger) gdk_rgba_parse(danger, dark ? "#ff453a" : "#d70015");
@@ -31,6 +32,7 @@ void style_colors(GdkRGBA *accent, GdkRGBA *second, GdkRGBA *warn, GdkRGBA *dang
 
 /* Stillo's colours are written out, so the monitor looks the same under another GTK theme. */
 static const char css[] =
+"@define-color sm_on_accent %s;\n"
 "@define-color sm_bg %s;\n@define-color sm_surface %s;\n@define-color sm_view %s;\n@define-color sm_ink %s;\n"
 "@define-color sm_muted %s;\n@define-color sm_accent %s;\n@define-color sm_raised %s;\n@define-color sm_second %s;\n"
 "window.stillo-monitor, window.stillo-monitor.background { background-color: @sm_bg; color: @sm_ink; }\n"
@@ -62,7 +64,7 @@ static const char css[] =
 /* the process table */
 "window.stillo-monitor .sm-table, window.stillo-monitor .sm-table treeview.view { background-color: @sm_view; }\n"
 "window.stillo-monitor treeview.view { color: @sm_ink; font-feature-settings: \"tnum\"; }\n"
-"window.stillo-monitor treeview.view:selected { background-color: @sm_accent; color: white; }\n"
+"window.stillo-monitor treeview.view:selected { background-color: @sm_accent; color: @sm_on_accent; }\n"
 "window.stillo-monitor treeview.view:selected:backdrop { background-color: alpha(@sm_ink, 0.16); color: @sm_ink; }\n"
 "window.stillo-monitor treeview.view.even { background-color: alpha(@sm_ink, 0.028); }\n"
 "window.stillo-monitor treeview.view header button { padding: 5px 10px; border: none; border-radius: 0;\n"
@@ -104,11 +106,12 @@ static const char css[] =
 
 static void load_style(void) {
     gboolean dark = desktop_is_dark();
+    const FgPalette *p = fg_palette_current(interface_prefs);
     const char *warn = dark ? "#ff9f0a" : "#c96a00", *danger = dark ? "#ff453a" : "#d70015";
-    g_autofree char *text = g_strdup_printf(css,
-        dark ? "#1e1e20" : "#f5f5f7", dark ? "#2a2a2c" : "#ececee", dark ? "#232325" : "#ffffff",
-        dark ? "#f2f2f7" : "#1d1d1f", dark ? "#a1a1a6" : "#6e6e73", dark ? "#0a84ff" : "#007aff",
-        dark ? "#3a3a3d" : "#ffffff", dark ? "#bf5af2" : "#8944ab",
+    g_autofree char *text = g_strdup_printf(css, fg_palette_color(p, dark, FG_TONE_ON_ACCENT),
+        fg_palette_or(p, dark, FG_TONE_BACKGROUND, dark ? "#1e1e20" : "#f5f5f7"), fg_palette_or(p, dark, FG_TONE_SURFACE, dark ? "#2a2a2c" : "#ececee"), fg_palette_or(p, dark, FG_TONE_VIEW, dark ? "#232325" : "#ffffff"),
+        fg_palette_or(p, dark, FG_TONE_INK, dark ? "#f2f2f7" : "#1d1d1f"), fg_palette_or(p, dark, FG_TONE_MUTED, dark ? "#a1a1a6" : "#6e6e73"), fg_palette_or(p, dark, FG_TONE_ACCENT, dark ? "#0a84ff" : "#007aff"),
+        p != &fg_palettes[0] && dark ? "mix(@sm_surface, @sm_ink, 0.07)" : dark ? "#3a3a3d" : "#ffffff", dark ? "#bf5af2" : "#8944ab",
         warn, warn, danger, danger, warn);
     g_autoptr(GError) error = NULL;
     if (!gtk_css_provider_load_from_data(provider, text, -1, &error)) g_warning("System Monitor style: %s", error->message);
@@ -118,7 +121,7 @@ static void load_style(void) {
 
 static void interface_changed(GSettings *s, const char *key, gpointer unused) {
     (void)s; (void)unused;
-    if (g_str_equal(key, "color-scheme")) load_style();
+    if (g_str_equal(key, "color-scheme") || g_str_equal(key, "gtk-theme")) load_style();
     if (g_str_equal(key, "enable-animations")) graphics_set_animate(g_settings_get_boolean(interface_prefs, key));
 }
 

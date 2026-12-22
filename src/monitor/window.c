@@ -1206,9 +1206,10 @@ static void destroyed(GtkWidget *widget, gpointer data) {
     g_free(w);
 }
 
-static void interface_changed(GSettings *s, const char *key, gpointer data) {
+static void interface_changed(GSettings *s, const char *key, GtkWidget *window) {
     (void)s; (void)key;
-    Win *w = data;
+    Win *w = g_object_get_data(G_OBJECT(window), "monitor-window");
+    if (!w) return;
     GdkRGBA accent, second;
     style_colors(&accent, &second, NULL, NULL);
     graph_set_colors(w->cpu_graph, &accent, &second);
@@ -1401,8 +1402,11 @@ GtkWidget *monitor_window_new(GtkApplication *app) {
 
     g_signal_connect(w->window, "key-press-event", G_CALLBACK(key_pressed), w);
     g_signal_connect(w->window, "destroy", G_CALLBACK(destroyed), w);
-    if (interface_prefs) g_signal_connect_object(interface_prefs, "changed::color-scheme", G_CALLBACK(interface_changed),
-                                                 w->window, G_CONNECT_SWAPPED);
+    g_object_set_data(G_OBJECT(w->window), "monitor-window", w);
+    if (interface_prefs) { /* the handlers go away with the window */
+        g_signal_connect_object(interface_prefs, "changed::color-scheme", G_CALLBACK(interface_changed), w->window, 0);
+        g_signal_connect_object(interface_prefs, "changed::gtk-theme", G_CALLBACK(interface_changed), w->window, 0);
+    }
     gtk_widget_show_all(w->window);
 
     w->view_mode = g_strdup("all");
